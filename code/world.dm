@@ -385,6 +385,8 @@ var/world_topic_spam_protect_time = world.timeofday
 	if (features)
 		s += ": [list2text(features, ", ")]"
 
+	s += "<br><b>Old-school BoxStation LRP</b> - classic SS13 chaos, original antagonists, relaxed admins, and minimal hand-holding."
+
 	/* does this help? I do not know */
 	if (src.status != s)
 		src.status = s
