@@ -132,6 +132,14 @@
 			if (prob(50) && !shielded)
 				Paralyse(10)
 
+	var/glutton_damage_mod = 1
+	if(mind)
+		var/datum/glutton_holder = mind.vars["glutton"]
+		if(glutton_holder && glutton_holder.vars["is_sitting"])
+			glutton_damage_mod = 0.40
+	b_loss *= glutton_damage_mod
+	f_loss *= glutton_damage_mod
+
 	var/update = 0
 
 	// focus most of the blast on one organ
@@ -1226,7 +1234,7 @@
 			if(wear_suit && wear_suit.flags & THICKMATERIAL)
 				. = 0
 	if(!. && error_msg && user)
- 		// Might need re-wording.
+		// Might need re-wording.
 		user << "<span class='alert'>There is no exposed flesh or thin material [target_zone == "head" ? "on their head" : "on their body"] to inject into.</span>"
 
 /mob/living/carbon/human/print_flavor_text(var/shrink = 1)
@@ -1295,6 +1303,11 @@
 	return 0
 
 /mob/living/carbon/human/slip(var/slipped_on, stun_duration=8)
+	if(mind)
+		var/datum/glutton_holder = mind.vars["glutton"]
+		if(glutton_holder && glutton_holder.vars["stage"] >= 600)
+			return 0
+
 	if((species.flags & NO_SLIP) || (shoes && (shoes.flags & NOSLIP)))
 		return 0
 	..(slipped_on,stun_duration)
@@ -1366,3 +1379,19 @@
 	if(istype(shoes, /obj/item/clothing/shoes/magboots) && (shoes.flags & NOSLIP))  //magboots + dense_object = no floating
 		return 1
 	return 0
+
+/mob/living/carbon/human/update_canmove()
+	. = ..()
+
+	var/datum/glutton_holder
+	if(mind)
+		glutton_holder = mind.vars["glutton"]
+
+	if(glutton_holder && glutton_holder.vars["is_sitting"])
+		anchored = 1
+		canmove = 0
+		lying = 0
+		density = 1
+		return 0
+
+	return .

@@ -623,46 +623,140 @@ proc/GaussRandRound(var/sigma,var/roundto)
 
 	else return get_step(ref, base_dir)
 
+/datum/chimpstation_progressbar
+	var/mob/user
+	var/client/bar_client
+	var/image/bar
+	var/max_progress = 1
+
+/datum/chimpstation_progressbar/New(var/mob/new_user, var/new_max_progress, var/atom/progress_target)
+	..()
+	user = new_user
+	max_progress = max(1, new_max_progress)
+
+	if(!user || !user.client)
+		return
+
+	if(!progress_target)
+		progress_target = user
+
+	bar_client = user.client
+	bar = image(
+		icon = 'icons/effects/progressbar.dmi',
+		loc = progress_target,
+		icon_state = "priv_prog_bar_0",
+		layer = FLY_LAYER
+	)
+	bar.pixel_y = 32
+	bar_client.images += bar
+
+/datum/chimpstation_progressbar/proc/update(var/progress)
+	if(!bar || !user || !user.client)
+		return
+
+	if(user.client != bar_client)
+		if(bar_client)
+			bar_client.images -= bar
+		bar_client = user.client
+		bar_client.images += bar
+
+	progress = max(0, min(max_progress, progress))
+	var/percent = round((progress * 100 / max_progress) / 5) * 5
+	percent = max(0, min(100, percent))
+	bar.icon_state = "priv_prog_bar_[percent]"
+
+/datum/chimpstation_progressbar/Destroy()
+	if(bar_client && bar)
+		bar_client.images -= bar
+	user = null
+	bar_client = null
+	bar = null
+	return ..()
+
+/proc/chimpstation_show_progressbar(var/mob/user, var/delay, var/atom/progress_target)
+	if(!user || delay <= 0)
+		return
+
+	var/datum/chimpstation_progressbar/progressbar = new(user, delay, progress_target)
+	var/start_time = world.time
+	var/end_time = start_time + delay
+
+	while(user && world.time < end_time)
+		sleep(1)
+		if(progressbar)
+			progressbar.update(world.time - start_time)
+
+	if(progressbar)
+		progressbar.update(delay)
+		qdel(progressbar)
+
 /proc/do_mob(var/mob/user, var/mob/target, var/delay, var/numticks = 5, var/needhand = 1) //This is quite an ugly solution but i refuse to use the old request system.
 	if(!user || !target)	return 0
 	if(numticks == 0)		return 0
 
-	var/delayfraction = round(delay/numticks)
 	var/original_user_loc = user.loc
 	var/original_target_loc = target.loc
 	var/holding = user.get_active_hand()
+	var/datum/chimpstation_progressbar/progressbar = new(user, delay, target)
+	var/start_time = world.time
+	var/end_time = start_time + delay
+	var/succeeded = 1
 
-	for(var/i = 0, i<numticks, i++)
-		sleep(delayfraction)
+	while(world.time < end_time)
+		sleep(1)
+
+		if(progressbar)
+			progressbar.update(world.time - start_time)
 
 		if(!user || user.stat || user.weakened || user.stunned || user.loc != original_user_loc)
-			return 0
+			succeeded = 0
+			break
 		if(!target || target.loc != original_target_loc)
-			return 0
+			succeeded = 0
+			break
 		if(needhand && !(user.get_active_hand() == holding))	//Sometimes you don't want the user to have to keep their active hand
-			return 0
+			succeeded = 0
+			break
 
-	return 1
+	if(progressbar)
+		if(succeeded)
+			progressbar.update(delay)
+		qdel(progressbar)
 
-/proc/do_after(var/mob/user as mob, delay as num, var/numticks = 5, var/needhand = 1)
+	return succeeded
+
+/proc/do_after(var/mob/user as mob, delay as num, var/numticks = 5, var/needhand = 1, var/atom/progress_target)
 	if(!user || isnull(user))
 		return 0
 	if(numticks == 0)
 		return 0
 
-	var/delayfraction = round(delay/numticks)
 	var/original_loc = user.loc
 	var/holding = user.get_active_hand()
+	var/datum/chimpstation_progressbar/progressbar = new(user, delay, progress_target)
+	var/start_time = world.time
+	var/end_time = start_time + delay
+	var/succeeded = 1
 
-	for(var/i = 0, i<numticks, i++)
-		sleep(delayfraction)
+	while(world.time < end_time)
+		sleep(1)
+
+		if(progressbar)
+			progressbar.update(world.time - start_time)
 
 		if(!user || user.stat || user.weakened || user.stunned || user.loc != original_loc)
-			return 0
+			succeeded = 0
+			break
 		if(needhand && !(user.get_active_hand() == holding))	//Sometimes you don't want the user to have to keep their active hand
-			return 0
+			succeeded = 0
+			break
 
-	return 1
+	if(progressbar)
+		if(succeeded)
+			progressbar.update(delay)
+		qdel(progressbar)
+
+	return succeeded
 
 //Takes: Anything that could possibly have variables and a varname to check.
 //Returns: 1 if found, 0 if not.

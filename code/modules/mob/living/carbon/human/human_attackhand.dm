@@ -229,6 +229,21 @@
 				w_uniform.add_fingerprint(M)
 			var/obj/item/organ/external/affecting = get_organ(ran_zone(M.zone_sel.selecting))
 
+			var/datum/glutton_attacker
+			var/datum/glutton_target
+
+			if(M.mind)
+				glutton_attacker = M.mind.vars["glutton"]
+
+			if(mind)
+				glutton_target = mind.vars["glutton"]
+
+			// At 600 Mass, the Glutton cannot be disarmed at all.
+			if(glutton_target && glutton_target.vars["stage"] >= 600)
+				playsound(loc, 'sound/weapons/punchmiss.ogg', 25, 1, -1)
+				visible_message("<span class='warning'>[M] tries to disarm [src], but cannot shift [src]'s immense bulk!</span>")
+				return
+
 			var/list/holding = list(get_active_hand() = 40, get_inactive_hand = 20)
 
 			//See if they have any guns that might go off
@@ -244,6 +259,22 @@
 
 			var/randn = rand(1, 100)
 			if(!(species.flags & NO_SLIP) && randn <= 25)
+				// A mass-250 Glutton cannot be moved by an ordinary shove.
+				if(glutton_target && glutton_target.vars["stage"] >= 250)
+					playsound(loc, 'sound/weapons/punchmiss.ogg', 25, 1, -1)
+					visible_message("<span class='warning'>[M] shoves [src], but [src] does not budge!</span>")
+					return
+
+				// A mass-250 Glutton's successful shove sends the target three tiles.
+				if(glutton_attacker && glutton_attacker.vars["stage"] >= 250)
+					playsound(loc, 'sound/weapons/thudswoosh.ogg', 50, 1, -1)
+					visible_message("<span class='danger'><b>[M] sends [src] flying with a monstrous shove!</b></span>")
+
+					for(var/i = 1, i <= 3, i++)
+						step_away(src, M)
+
+					return
+
 				var/armor_check = run_armor_check(affecting, "melee")
 				apply_effect(3, WEAKEN, armor_check)
 				playsound(loc, 'sound/weapons/thudswoosh.ogg', 50, 1, -1)

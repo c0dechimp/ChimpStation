@@ -1,5 +1,13 @@
 //Updates the mob's health from organs and mob damage variables
+/mob/living/carbon/human/proc/glutton_damage_multiplier()
+	if(mind)
+		var/datum/glutton_holder = mind.vars["glutton"]
+		if(glutton_holder && glutton_holder.vars["is_sitting"])
+			return 0.40
+	return 1
+
 /mob/living/carbon/human/updatehealth()
+	var/old_health = health
 
 	if(status_flags & GODMODE)
 		health = maxHealth
@@ -16,6 +24,12 @@
 	var/clone_l = getCloneLoss()
 
 	health = maxHealth - oxy_l - tox_l - clone_l - total_burn - total_brute
+
+	var/damage_taken = max(0, old_health - health)
+	if(damage_taken > 0 && mind)
+		var/datum/glutton_holder = mind.vars["glutton"]
+		if(glutton_holder && hascall(glutton_holder, "record_damage"))
+			call(glutton_holder, "record_damage")(damage_taken)
 
 	//TODO: fix husking
 	if( ((maxHealth - total_burn) < config.health_threshold_dead) && stat == DEAD)
@@ -80,6 +94,9 @@
 
 
 /mob/living/carbon/human/adjustBruteLoss(var/amount)
+	if(amount > 0)
+		amount *= glutton_damage_multiplier()
+
 	if(species && species.brute_mod)
 		amount = amount*species.brute_mod
 
@@ -90,6 +107,9 @@
 	BITSET(hud_updateflag, HEALTH_HUD)
 
 /mob/living/carbon/human/adjustFireLoss(var/amount)
+	if(amount > 0)
+		amount *= glutton_damage_multiplier()
+
 	if(species && species.burn_mod)
 		amount = amount*species.burn_mod
 
@@ -100,6 +120,9 @@
 	BITSET(hud_updateflag, HEALTH_HUD)
 
 /mob/living/carbon/human/proc/adjustBruteLossByPart(var/amount, var/organ_name, var/obj/damage_source = null)
+	if(amount > 0)
+		amount *= glutton_damage_multiplier()
+
 	if(species && species.brute_mod)
 		amount = amount*species.brute_mod
 
@@ -115,6 +138,9 @@
 	BITSET(hud_updateflag, HEALTH_HUD)
 
 /mob/living/carbon/human/proc/adjustFireLossByPart(var/amount, var/organ_name, var/obj/damage_source = null)
+	if(amount > 0)
+		amount *= glutton_damage_multiplier()
+
 	if(species && species.burn_mod)
 		amount = amount*species.burn_mod
 
@@ -131,14 +157,68 @@
 
 /mob/living/carbon/human/Stun(amount)
 	if(HULK in mutations)	return
+	if(mind)
+		var/datum/glutton_holder = mind.vars["glutton"]
+		if(glutton_holder && glutton_holder.vars["stage"] >= 600 && amount > 0)
+			amount = max(1, round(amount / 2))
 	..()
 
 /mob/living/carbon/human/Weaken(amount)
 	if(HULK in mutations)	return
+	if(mind)
+		var/datum/glutton_holder = mind.vars["glutton"]
+		if(glutton_holder && glutton_holder.vars["stage"] >= 600 && amount > 0)
+			amount = max(1, round(amount / 2))
 	..()
 
 /mob/living/carbon/human/Paralyse(amount)
 	if(HULK in mutations)	return
+	if(mind)
+		var/datum/glutton_holder = mind.vars["glutton"]
+		if(glutton_holder && glutton_holder.vars["stage"] >= 600 && amount > 0)
+			amount = max(1, round(amount / 2))
+	..()
+
+/mob/living/carbon/human/SetStunned(amount)
+	if(mind)
+		var/datum/glutton_holder = mind.vars["glutton"]
+		if(glutton_holder && glutton_holder.vars["stage"] >= 600 && amount > 0)
+			amount = max(1, round(amount / 2))
+	..()
+
+/mob/living/carbon/human/SetWeakened(amount)
+	if(mind)
+		var/datum/glutton_holder = mind.vars["glutton"]
+		if(glutton_holder && glutton_holder.vars["stage"] >= 600 && amount > 0)
+			amount = max(1, round(amount / 2))
+	..()
+
+/mob/living/carbon/human/SetParalysis(amount)
+	if(mind)
+		var/datum/glutton_holder = mind.vars["glutton"]
+		if(glutton_holder && glutton_holder.vars["stage"] >= 600 && amount > 0)
+			amount = max(1, round(amount / 2))
+	..()
+
+/mob/living/carbon/human/AdjustStunned(amount)
+	if(mind)
+		var/datum/glutton_holder = mind.vars["glutton"]
+		if(glutton_holder && glutton_holder.vars["stage"] >= 600 && amount > 0)
+			amount = max(1, round(amount / 2))
+	..()
+
+/mob/living/carbon/human/AdjustWeakened(amount)
+	if(mind)
+		var/datum/glutton_holder = mind.vars["glutton"]
+		if(glutton_holder && glutton_holder.vars["stage"] >= 600 && amount > 0)
+			amount = max(1, round(amount / 2))
+	..()
+
+/mob/living/carbon/human/AdjustParalysis(amount)
+	if(mind)
+		var/datum/glutton_holder = mind.vars["glutton"]
+		if(glutton_holder && glutton_holder.vars["stage"] >= 600 && amount > 0)
+			amount = max(1, round(amount / 2))
 	..()
 
 /mob/living/carbon/human/getCloneLoss()
@@ -153,6 +233,9 @@
 		..()
 
 /mob/living/carbon/human/adjustCloneLoss(var/amount)
+	if(amount > 0)
+		amount *= glutton_damage_multiplier()
+
 	..()
 
 	if(species.flags & (IS_SYNTHETIC | NO_SCAN))
@@ -197,6 +280,8 @@
 	if(species.flags & NO_BREATHE)
 		oxyloss = 0
 	else
+		if(amount > 0)
+			amount *= glutton_damage_multiplier()
 		..()
 
 /mob/living/carbon/human/setOxyLoss(var/amount)
@@ -214,6 +299,8 @@
 	if(species.flags & NO_POISON)
 		toxloss = 0
 	else
+		if(amount > 0)
+			amount *= glutton_damage_multiplier()
 		..()
 
 /mob/living/carbon/human/setToxLoss(var/amount)
@@ -349,6 +436,8 @@ This function restores all organs.
 	return organs_by_name[zone]
 
 /mob/living/carbon/human/apply_damage(var/damage = 0, var/damagetype = BRUTE, var/def_zone = null, var/blocked = 0, var/sharp = 0, var/edge = 0, var/obj/used_weapon = null)
+	if(damage > 0)
+		damage *= glutton_damage_multiplier()
 
 	//visible_message("Hit debug. [damage] | [damagetype] | [def_zone] | [blocked] | [sharp] | [used_weapon]")
 

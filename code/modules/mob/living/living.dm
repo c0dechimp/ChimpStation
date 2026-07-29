@@ -657,6 +657,14 @@ default behaviour is:
 	set name = "Rest"
 	set category = "IC"
 
+	var/datum/glutton_holder
+	if(mind)
+		glutton_holder = mind.vars["glutton"]
+
+	if(glutton_holder && glutton_holder.vars["is_sitting"])
+		src << "<span class='warning'>Your enormous bulk is planted in place. You cannot rise until Sit ends.</span>"
+		return
+
 	resting = !resting
 	src << "\blue You are now [resting ? "resting" : "getting up"]"
 
@@ -775,4 +783,3 @@ default behaviour is:
 	if(W in internal_organs)
 		return
 	..()
-

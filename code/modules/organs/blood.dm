@@ -28,6 +28,9 @@ var/const/BLOOD_VOLUME_SURVIVE = 122
 
 //Resets blood data
 /mob/living/carbon/human/proc/fixblood()
+	if(!vessel || !species || !dna)
+		return
+
 	for(var/datum/reagent/blood/B in vessel.reagent_list)
 		if(B.id == "blood")
 			B.data = list(	"donor"=src,"viruses"=null,"species"=species.name,"blood_DNA"=dna.unique_enzymes,"blood_colour"= species.blood_color,"blood_type"=dna.b_type,	\
@@ -315,3 +318,12 @@ proc/blood_splatter(var/target,var/datum/reagent/blood/source,var/large)
 		B.virus2 = virus_copylist(source.data["virus2"])
 
 	return B
+// BEGIN_INTERNALS
+// END_INTERNALS
+// BEGIN_FILE_DIR
+#define FILE_DIR .
+// END_FILE_DIR
+// BEGIN_PREFERENCES
+// END_PREFERENCES
+// BEGIN_INCLUDE
+// END_INCLUDE

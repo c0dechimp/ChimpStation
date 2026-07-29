@@ -59,6 +59,26 @@
 	if(mRun in mutations)
 		tally = 0
 
+	var/datum/glutton_holder
+
+	if(mind)
+		glutton_holder = mind.vars["glutton"]
+
+	if(glutton_holder && glutton_holder.vars["slowdown_percentage"])
+		var/base_movement_delay = config.human_delay
+
+		if(m_intent == "walk")
+			base_movement_delay += 7 + config.walk_speed
+		else
+			base_movement_delay += 1 + config.run_speed
+
+		var/glutton_slowdown = glutton_holder.vars["slowdown_percentage"]
+		glutton_slowdown = max(0, min(0.95, glutton_slowdown))
+
+		// A percentage speed penalty needs a reciprocal delay increase.
+		// For example, a 50% speed penalty doubles movement delay.
+		tally += (base_movement_delay / (1 - glutton_slowdown)) - base_movement_delay
+
 	return (tally+config.human_delay)
 
 /mob/living/carbon/human/Process_Spacemove(var/check_drift = 0)

@@ -1,6 +1,11 @@
 // BEGIN_INTERNALS
 /*
-MAP_ICON_TYPE: 0
+LAST_COMPILE_TIME: 1785299182
+DIR: bay2015 bay2015\code bay2015\code\game bay2015\code\game\antagonist bay2015\code\game\antagonist\station code code\game code\game\antagonist code\game\antagonist\station code\modules code\modules\mob code\modules\mob\living code\modules\mob\living\carbon icons icons\misc icons\mob 
 AUTO_FILE_DIR: OFF
+MAP_ICON_TYPE: 0
+LAST_COMPILE_VERSION: 508.1287
+WINDOW: icons\misc\fullscreen.dmi;code\modules\mob\floating_message.dm;code\modules\mob\living\say.dm;icons\mob\glutton_body.dmi;icons\mob\hands.dmi;icons\mob\feet.dmi;icons\mob\gimmick_head.dmi;bay2015\code\game\antagonist\station\glutton.dm;code\game\antagonist\station\glutton(3).dm
+FILE: code\game\antagonist\station\glutton(3).dm
 */
 // END_INTERNALS
